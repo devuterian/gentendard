@@ -41,7 +41,21 @@ extract_commit_ids_from_value() {
   printf '%s\n' "$1" | tr ',' '\n' | sed 's/^ *//; s/ *$//'
 }
 
-commits=$(git -C "$repo_root" rev-list "$base..$head")
+# New branches have no before SHA. Exclude only the default branch's history;
+# on its first push origin/<default> already points at head, so include the root.
+if [ "$base" = 0000000000000000000000000000000000000000 ] || [ -z "$base" ]; then
+  default_ref="refs/remotes/origin/${DEFAULT_BRANCH:-main}"
+  ref=${GITHUB_REF:-$(git -C "$repo_root" symbolic-ref -q HEAD || true)}
+  if [ "$ref" != "refs/heads/${DEFAULT_BRANCH:-main}" ] &&
+     git -C "$repo_root" show-ref --verify --quiet "$default_ref"; then
+    range="$default_ref..$head"
+  else
+    range=$head
+  fi
+else
+  range="$base..$head"
+fi
+commits=$(git -C "$repo_root" rev-list "$range")
 
 if [ -z "$commits" ]; then
   echo "No commits to check in range $base..$head"
@@ -51,7 +65,7 @@ fi
 for commit in $commits; do
   tmp=$(mktemp)
   git -C "$repo_root" log -1 --format=%B "$commit" > "$tmp"
-  if ! "$checker" "$tmp"; then
+  if ! CHECKED_COMMIT_SHA="$commit" "$checker" "$tmp"; then
     echo >&2
     echo "Offending commit: $commit" >&2
     rm -f "$tmp"
