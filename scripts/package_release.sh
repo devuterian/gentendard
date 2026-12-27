@@ -17,6 +17,5 @@ cp "${ROOT}/dist/ttf/"*.ttf "$STAGING/ttf/"
 cp "${ROOT}/dist/otf/"*.otf "$STAGING/otf/"
 cp "${ROOT}/dist/webfont/"*.woff2 "$STAGING/webfont/"
 
-mkdir -p "$OUT_DIR"
 ( cd "$OUT_DIR" && rm -f "gentendard-${VERSION}.zip" && zip -qr "gentendard-${VERSION}.zip" "gentendard-${VERSION}" )
 echo "Wrote ${OUT_DIR}/gentendard-${VERSION}.zip"

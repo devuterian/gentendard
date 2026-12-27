@@ -235,12 +235,8 @@ def merge_pair(
     base.save(out_ttf, reorderTables=True)
 
 
-def _which_ff() -> str | None:
-    return shutil.which("fontforge")
-
-
 def ttf_to_otf(ttf: Path, otf: Path) -> None:
-    ff = _which_ff()
+    ff = shutil.which("fontforge")
     if not ff:
         raise RuntimeError("fontforge binary not found; install FontForge to build OTF.")
     otf.parent.mkdir(parents=True, exist_ok=True)
